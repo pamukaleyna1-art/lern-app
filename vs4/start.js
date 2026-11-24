@@ -97,9 +97,11 @@ function erwachsene(){
         <div class="row"><button class="btn ghost" data-del="${k.id}">🗑️ Profil löschen</button></div></div>`;}).join('')}
       <div class="card"><h2>💡 Hinweise</h2><p style="line-height:1.6">Die <b>Rechen-Werkstatt</b> passt sich an: 5 richtige Antworten hintereinander (ohne Hilfe) → nächste Stufe. 3 Fehler → zurück zur leichteren Stufe. Es gibt keinen Zeitdruck. Kurze, regelmäßige Einheiten (10–15 Minuten täglich) bringen mehr als lange.</p>
       <p style="line-height:1.6">Alle Daten bleiben nur auf diesem Gerät.</p></div>
+      <div class="card"><h2>📖 Wort-Erklärer</h2><label class="item" style="cursor:pointer"><input type="checkbox" id="whAn" ${LS.get('worthilfe',true)?'checked':''} style="width:26px;height:26px"><span><b>Wörter antippen = Erklärung</b><small>Tippt ein Kind auf ein Wort, das es nicht versteht, erklärt die Lern-Eule es kurz und einfach – mit Vorlesen.</small></span></label></div>
       <div class="row"><button class="btn ghost" id="pinNeu">🔑 PIN ${pin?'ändern':'festlegen'}</button></div>`,home);
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const k=kinder().find(x=>x.id===b.dataset.del);if(!confirm(`Profil von ${k.name} mit allem Fortschritt löschen?`))return;LS.set('kinder',kinder().filter(x=>x.id!==k.id));Object.keys(localStorage).filter(x=>x.startsWith('vs4_'+k.id+'_')).forEach(x=>localStorage.removeItem(x));if(KIND===k.id){KIND=null;LS.set('aktiv',null);}offen();});
     app.querySelectorAll('[data-kl]').forEach(c=>c.onchange=()=>{const ks=kinder();const k=ks.find(x=>x.id===c.dataset.kl);k.klein=c.checked;LS.set('kinder',ks);});
+    $('#whAn').onchange=e=>LS.set('worthilfe',e.target.checked);
     $('#pinNeu').onclick=()=>{const p=prompt('Neue PIN (4 Ziffern):');if(p&&/^\d{4}$/.test(p)){LS.set('pin',p);alert('PIN gespeichert.');}};
   };
   if(!pin) return offen();

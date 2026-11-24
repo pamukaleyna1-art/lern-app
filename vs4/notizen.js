@@ -9,7 +9,7 @@
 })();
 const notizen=()=>store.get('notizen',[]);
 function bildKlein(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const m=900,s=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.7));};img.onerror=rej;img.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
-function notizOverlay(html){document.querySelectorAll('.overlay.notiz').forEach(o=>o.remove());const ov=document.createElement('div');ov.className='overlay notiz';ov.innerHTML=`<div class="card" style="overflow-y:auto">${html}</div>`;document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove();};return ov;}
+function notizOverlay(html){document.querySelectorAll('.overlay.notiz').forEach(o=>o.remove());const ov=document.createElement('div');ov.className='overlay notiz';ov.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(ov);ov.onclick=e=>{if(e.target===ov)ov.remove();};return ov;}
 function notizListe(){
   const L=notizen();
   const ov=notizOverlay(`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span style="font-size:2rem">📒</span><h2 style="margin:0">Meine Notizen</h2><button class="btn ghost" style="margin-left:auto;padding:8px 14px" id="nzu">✕</button></div>

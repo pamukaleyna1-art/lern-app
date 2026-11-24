@@ -34,6 +34,14 @@
   .stars{background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;display:flex;align-items:center;gap:6px}
   .back{background:none;border:none;color:var(--muted);font-weight:800;font-size:1rem;padding:6px 0;margin-bottom:8px}
   .back:hover{color:var(--ink)}
+  .wh-pop{position:fixed;z-index:95;background:#fff;border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:10px 12px;font-size:1rem;line-height:1.5;color:#23324a;font-family:inherit;animation:whIn .18s ease-out}
+  @keyframes whIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .wh-kopf{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wh-wort{font-size:1.25rem;flex:1;font-weight:900}
+  .wh-btn{border:none;background:#f5f3ff;border-radius:999px;padding:4px 9px;font-size:1rem;cursor:pointer;font-family:inherit}
+  .wh-text{font-weight:600}.wh-denkt{color:#7c3aed}
+  .wh-mehr{margin-top:8px;border:none;background:#8b5cf6;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-family:inherit}
+
+
   html.modul #klasseBox{display:none}
   .artdrei{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
   .artk{border:2px solid var(--ac);border-radius:16px;padding:12px 8px;text-align:center;background:color-mix(in srgb,var(--ac) 8%,#fff)}
@@ -134,9 +142,15 @@
   .fabN{position:fixed;left:16px;bottom:16px;z-index:40;background:linear-gradient(135deg,#0ea5e9,#22c55e);color:#fff;border:none;border-radius:999px;padding:12px 18px;font-weight:900;font-size:1rem;box-shadow:0 8px 24px rgba(14,165,233,.35);cursor:pointer;font-family:inherit}
   .overlay{position:fixed;inset:0;z-index:60;background:rgba(43,35,64,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px}
   @media (min-width:700px){.overlay{align-items:center}}
-  .overlay .card{width:100%;max-width:640px;max-height:92vh;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-  .overlay .card>*{flex-shrink:0}
+  .overlay>.card{width:100%;max-width:640px;max-height:92vh;max-height:calc(100dvh - 24px);display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .overlay>.card>*{flex-shrink:0}
   .overlay .card .chat{flex-shrink:1}
+  /* Fenster am Handy: das ganze Fenster scrollt (kein Hängenbleiben oben/unten) */
+  .overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex-direction:column;align-items:center!important;justify-content:flex-start!important}
+  .overlay>.card{margin:auto auto 0;flex-shrink:0;max-height:none;overflow:visible}
+  @media (min-width:700px){.overlay>.card{margin:auto}}
+  .overlay>.card:has(.chat),.overlay>.card:has(.msgs){max-height:calc(100dvh - 24px);overflow:hidden;margin:auto auto 0}
+  html.ov-offen,html.ov-offen body{overflow:hidden}
   .chat{display:flex;flex-direction:column;gap:10px;min-height:300px}
   .msgs{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto;padding:4px}
   .msg{max-width:85%;padding:12px 14px;border-radius:18px;line-height:1.5;font-weight:600;white-space:pre-wrap;word-wrap:break-word}
@@ -3597,7 +3611,8 @@ function elternView(ok){
     <div class="row" id="bkR" style="display:none;gap:8px"></div></div>
    <div class="card"><h3 style="margin-top:0">📷 Foto-Hilfe: Wie viel Hilfe bei Aufgaben?</h3><div id="hfE"></div></div>
    <div class="card"><h3 style="margin-top:0">🔊 Vorlese-Stimme</h3><p class="sub">Am natürlichsten klingen die eingebauten Stimmen des Geräts (z. B. „Microsoft Katja“, „Google Deutsch“ oder „Anna“). Hier kannst du für jede Sprache die schönste auswählen – die Auswahl gilt nur für dieses Gerät.</p><div id="stE"></div></div>
-   <div class="card"><h3 style="margin-top:0">⚙️ Einstellungen</h3><div class="row" style="gap:8px"><button class="btn ghost" id="pinNeu">🔐 PIN ändern</button><button class="btn ghost" id="klWe">🎒 Klasse wechseln (jetzt: ${KLASSE}.)</button></div></div>`;
+   <div class="card"><h3 style="margin-top:0">📖 Wort-Erklärer</h3><label style="display:flex;gap:10px;align-items:center;cursor:pointer;font-weight:700"><input type="checkbox" id="whAn" ${store.get('worthilfe',true)?'checked':''} style="width:24px;height:24px"> Wörter antippen = Erklärung</label><p class="sub" style="margin:6px 0 0">Tippt das Kind beim Lesen auf ein Wort, erklärt die Lern-Eule kurz und einfach, was es bedeutet – mit Vorlesen.</p></div>
+    <div class="card"><h3 style="margin-top:0">⚙️ Einstellungen</h3><div class="row" style="gap:8px"><button class="btn ghost" id="pinNeu">🔐 PIN ändern</button><button class="btn ghost" id="klWe">🎒 Klasse wechseln (jetzt: ${KLASSE}.)</button></div></div>`;
   app.querySelector('.back').onclick=home; app._back=home;
   const si=document.getElementById('syncIco'); document.getElementById('syncInfo').innerHTML=si&&si.textContent==='☁️'?'☁️ Wird online gespeichert.':'💾 <b>Alles wird auf diesem Gerät gespeichert.</b> Um auf ein anderes Gerät zu wechseln oder vorzusorgen: hier einen Sicherungscode erstellen und auf dem anderen Gerät wiederherstellen.';
   const T=document.getElementById('bkT'), R=document.getElementById('bkR');
@@ -3606,6 +3621,7 @@ function elternView(ok){
   document.getElementById('bkI').onclick=()=>{ T.style.display='block'; T.value=''; T.placeholder='Sicherungscode hier einfügen …'; T.focus(); R.style.display='flex'; R.innerHTML='<button class="btn" id="bkW">Wiederherstellen</button>';
     document.getElementById('bkW').onclick=()=>{ const n=backupLaden(T.value.trim()); if(n>0){toast(`✅ ${n} Einträge wiederhergestellt`);reloadState();elternView(true);} else alertBox('Der Code ist leider ungültig. Bitte den ganzen Code einfügen.'); }; };
   document.getElementById('pinNeu').onclick=()=>{store.set('pin',null);elternView();};
+  {const wh=document.getElementById('whAn'); if(wh) wh.onchange=()=>store.set('worthilfe',wh.checked);}
   stimmenEinstellung(document.getElementById('stE')); hilfeEinstellung(document.getElementById('hfE'));
   document.getElementById('klWe').onclick=()=>{klasseSetzen(KLASSE===1?2:1);elternView(true);};
   currentCtx=null; scrollTo(0,0);
@@ -6065,6 +6081,62 @@ if(MODUL){
   const START={sprachen:()=>sprachenView(),diktat:()=>diktatMenue(),rechtschreibung:()=>rechtschreibTrainer(),woerterbuch:()=>woerterbuch(),klavier:()=>klavier(),malen:()=>malbrett(),bewegung:()=>bewegungspause(),timer:()=>lernTimer(),englischhoeren:()=>englischHoeren(),globus:()=>globeView(),lexikon:()=>bilderLexikon(),bilderquiz:()=>bilderQuiz(),buecher:()=>_os2('lesen'),wortschatz:()=>wortschatzMenue(),artikel:()=>artikelSeite()};
   (START[MODUL.m]||zur)();
 } else home();
+
+/* Solange ein Fenster offen ist, bleibt die Seite dahinter ruhig */
+(function(){const chk=()=>document.documentElement.classList.toggle('ov-offen',!!document.querySelector('.overlay'));new MutationObserver(chk).observe(document.body,{childList:true});})();
+
+window.WORTHILFE={an:()=>store.get('worthilfe',true),klasse:()=>KL().replace(/\s*\(.*$/,''),ki:p=>ai?ai(p,{cache:false}).then(r=>r.text):Promise.reject(new Error('keine KI')),eule:null};
+/* ===== 📖 Wort-Erklärer: Wort antippen → einfache Erklärung ===== */
+(function(){
+  const W=window.WORTHILFE; // {an(), klasse(), ki(prompt)→Promise<text>|null, eule(frage)|null}
+  if(!W) return;
+  const WORTZ=/[A-Za-zÄÖÜäöüßÀ-ÿ]/;
+  const pos=(x,y)=>{ if(document.caretRangeFromPoint) return document.caretRangeFromPoint(x,y); if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y); if(!p) return null; const r=document.createRange(); r.setStart(p.offsetNode,p.offset); return r;} return null; };
+  const cache=k=>{try{return JSON.parse(localStorage.getItem('worthilfe_c')||'{}')[k]||null;}catch(e){return null;}};
+  const merk=(k,v)=>{try{const c=JSON.parse(localStorage.getItem('worthilfe_c')||'{}');c[k]=v;const ks=Object.keys(c);if(ks.length>400)delete c[ks[0]];localStorage.setItem('worthilfe_c',JSON.stringify(c));}catch(e){}};
+  const esc2=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function zu(){document.querySelectorAll('.wh-pop').forEach(p=>p.remove());}
+  document.addEventListener('click',e=>{
+    if(e.target.closest('.wh-pop')) return;
+    zu();
+    if(!W.an()) return;
+    const t=e.target;
+    if(!(t instanceof Element)) return;
+    if(t.closest('button,a,input,textarea,select,label,summary,[data-say],[contenteditable],svg,canvas,img,video,.opt,.tile,.item,.kt,.prof,.overlay .chatin,.pad,.msg.u')) return;
+    try{ if(getComputedStyle(t).cursor==='pointer') return; }catch(_){}
+    const sel=window.getSelection&&window.getSelection(); if(sel&&String(sel).trim()) return;
+    const r=pos(e.clientX,e.clientY); if(!r) return;
+    const n=r.startContainer; if(!n||n.nodeType!==3) return;
+    const txt=n.textContent; let a=r.startOffset,b=r.startOffset;
+    while(a>0&&WORTZ.test(txt[a-1])) a--; while(b<txt.length&&WORTZ.test(txt[b])) b++;
+    const wort=txt.slice(a,b); if(wort.length<3) return;
+    const wr=document.createRange(); wr.setStart(n,a); wr.setEnd(n,b); const box=wr.getBoundingClientRect();
+    if(!(e.clientX>=box.left-4&&e.clientX<=box.right+4&&e.clientY>=box.top-4&&e.clientY<=box.bottom+4)) return;
+    const satz=(n.parentElement&&n.parentElement.textContent||txt).replace(/\s+/g,' ').trim().slice(0,240);
+    zeige(wort,satz,box);
+  });
+  addEventListener('scroll',()=>{},{passive:true});
+  function zeige(wort,satz,box){
+    const p=document.createElement('div');p.className='wh-pop';
+    const key=(W.klasse()+'|'+wort.toLowerCase());
+    p.innerHTML=`<div class="wh-kopf"><b class="wh-wort">${esc2(wort)}</b><button class="wh-btn" data-say="${esc2(wort)}" aria-label="Vorlesen">🔊</button><button class="wh-btn wh-x" aria-label="Schließen">✕</button></div><div class="wh-text">${W.ki?'<span class="wh-denkt">🦉 Ich überlege …</span>':'Tippe auf 🔊, dann hörst du das Wort.'}</div>${W.eule?'<button class="wh-mehr">🦉 Mehr fragen</button>':''}`;
+    document.body.appendChild(p);
+    const vw=innerWidth,ph=p.offsetHeight||160,pw=Math.min(340,vw-20);p.style.width=pw+'px';
+    let left=Math.min(Math.max(10,box.left+box.width/2-pw/2),vw-pw-10);let top=box.bottom+10;if(top+ph>innerHeight-10) top=Math.max(10,box.top-ph-10);
+    p.style.left=left+'px';p.style.top=top+'px';
+    p.querySelector('.wh-x').onclick=zu;
+    const m=p.querySelector('.wh-mehr'); if(m) m.onclick=()=>{zu();W.eule(`Was bedeutet das Wort „${wort}“? Es steht in diesem Satz: „${satz}“`);};
+    if(!W.ki) return;
+    const c=cache(key); const tx=p.querySelector('.wh-text');
+    if(c){tx.innerHTML=esc2(c)+` <button class="wh-btn" data-say="${esc2(wort+'. '+c)}" aria-label="Erklärung vorlesen">🔊</button>`;return;}
+    Promise.resolve(W.ki(`Ein Kind (${W.klasse()}) hat beim Lesen auf das Wort „${wort}“ getippt, weil es das Wort nicht versteht. Der Satz lautet: „${satz}“.
+Erkläre, was das Wort HIER bedeutet – in 1 bis 2 ganz kurzen, einfachen Sätzen (höchstens 35 Wörter), freundlich, ohne Fachwörter. Bei Nomen nenne den Artikel. Österreichisches Deutsch. Antworte NUR mit der Erklärung.`)).then(a=>{
+      a=String(a||'').trim().replace(/^["„]|["“]$/g,''); if(!a) throw 0; merk(key,a);
+      if(document.body.contains(p)) tx.innerHTML=esc2(a)+` <button class="wh-btn" data-say="${esc2(wort+'. '+a)}" aria-label="Erklärung vorlesen">🔊</button>`;
+    }).catch(()=>{ if(document.body.contains(p)) tx.textContent='Das kann ich gerade nicht erklären. Frag die Lern-Eule oder einen Erwachsenen.'; });
+  }
+})();
+
 </script>
 <script>setTimeout(()=>SYNC.start(),400); try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){} klasseSetzen(KLASSE);</script>
 <script>if('serviceWorker' in navigator){ window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }</script>

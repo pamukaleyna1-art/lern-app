@@ -19,7 +19,7 @@ function kalenderOeffnen(){
     let info='Tipp: Tippe auf <b>zwei Tage</b>, dann zähle ich für dich, wie viele Tage dazwischen liegen.';
     if(aus.length===1){const wt=WTAGE[(new Date(j,m,aus[0]).getDay()+6)%7];info=`Der ${aus[0]}. ${MONATE[m]} ist ein <b>${wt}</b>. Tippe noch einen zweiten Tag an.`;}
     if(aus.length===2){const a=Math.min(...aus),b=Math.max(...aus),d=b-a;info=`Vom ${a}. bis zum ${b}. ${MONATE[m]} sind es <b>${d} Tage</b>${d>=7?` – das sind ${Math.floor(d/7)} Woche${d>=14?'n':''}${d%7?` und ${d%7} Tag${d%7>1?'e':''}`:''}`:''}. 🗓️`;}
-    ov.innerHTML=`<div class="card" style="overflow-y:auto"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:2rem">📅</span><h2 style="margin:0">Kalender</h2><button class="btn ghost" style="margin-left:auto;padding:8px 14px" id="kzu">✕</button></div>
+    ov.innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><span style="font-size:2rem">📅</span><h2 style="margin:0">Kalender</h2><button class="btn ghost" style="margin-left:auto;padding:8px 14px" id="kzu">✕</button></div>
       ${kalenderHTML(j,m,aus)}<div class="learn" style="margin-top:10px">${info}</div>
       <details style="margin-top:10px"><summary style="font-weight:900;cursor:pointer">📖 Wichtig zu wissen</summary><div style="line-height:1.7;padding-top:6px">
         • 1 Woche = <b>7 Tage</b>: ${WTAGE.join(', ')}<br>• Samstag und Sonntag sind das <b>Wochenende</b><br>• 1 Jahr = <b>12 Monate</b> = 52 Wochen = <b>365 Tage</b> (Schaltjahr 366)<br>

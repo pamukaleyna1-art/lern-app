@@ -102,7 +102,11 @@ input.txt{font:inherit;font-size:1.2rem;font-weight:800;padding:12px 14px;border
 #backFab.zeigen{transform:translate(0,0)}
 .overlay{position:fixed;inset:0;z-index:60;background:rgba(35,50,74,.45);display:flex;align-items:flex-end;justify-content:center;padding:10px}
 @media (min-width:700px){.overlay{align-items:center}}
-.overlay .card{width:100%;max-width:620px;max-height:calc(100dvh - 20px);display:flex;flex-direction:column;margin:0;overflow:hidden}
+.overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;flex-direction:column;align-items:center!important;justify-content:flex-start!important}
+.overlay .card{width:100%;max-width:620px;display:flex;flex-direction:column;margin:auto auto 0;flex-shrink:0}
+@media (min-width:700px){.overlay .card{margin:auto}}
+.overlay .card:has(.msgs){max-height:calc(100dvh - 20px);overflow:hidden}
+html.ov-offen,html.ov-offen body{overflow:hidden}
 .msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px;min-height:200px;-webkit-overflow-scrolling:touch}
 .msg{padding:10px 14px;border-radius:16px;max-width:88%;line-height:1.5;white-space:pre-wrap;font-weight:600}
 .msg.u{align-self:flex-end;background:#8b5cf6;color:#fff}
@@ -145,3 +149,10 @@ i.pop{display:block}
 .kt.zw{background:#ffedd5}
 
 img.flg{vertical-align:-.12em;border-radius:.18em;box-shadow:0 1px 3px rgba(0,0,0,.25);aspect-ratio:4/3;object-fit:cover}
+
+.wh-pop{position:fixed;z-index:95;background:#fff;border:2px solid #c4b5fd;border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:10px 12px;font-size:1rem;line-height:1.5;color:var(--ink);font-family:inherit;animation:whIn .18s ease-out}
+@keyframes whIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.wh-kopf{display:flex;align-items:center;gap:6px;margin-bottom:4px}.wh-wort{font-size:1.25rem;flex:1;font-weight:900}
+.wh-btn{border:none;background:#f5f3ff;border-radius:999px;padding:4px 9px;font-size:1rem;cursor:pointer;font-family:inherit}
+.wh-text{font-weight:600}.wh-denkt{color:#7c3aed}
+.wh-mehr{margin-top:8px;border:none;background:#8b5cf6;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;cursor:pointer;font-family:inherit}
