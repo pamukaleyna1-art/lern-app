@@ -31,6 +31,7 @@ function home(){
     <h1>Hallo ${esc(k.name)}! ${k.emoji}</h1><p class="sub">Was möchtest du heute üben? Für jede richtige Antwort bekommst du einen ⭐.</p>
     <div class="grid">
       <button class="tile wide" style="--c:linear-gradient(135deg,#f97316,#fb923c)" data-go="werkstatt"><span class="em">🧮</span><span><b>Rechen-Werkstatt</b><br><small>Rechnen verstehen – Schritt für Schritt, mit Bildern und ohne Zeitdruck</small></span></button>
+      ${meineBuecher().length?`<button class="tile wide" style="--c:linear-gradient(135deg,#eab308,#38bdf8)" data-go="schulbuecher"><span class="em">🎒</span><span><b>Meine Schulbücher</b><br><small>${meineBuecher().map(b=>b.titel).join(' · ')}</small></span></button>`:''}
       <button class="tile" style="--c:#ef4444" data-go="mathe"><span class="em">📐</span><b>Mathematik</b><small>4. Klasse</small></button>
       <button class="tile" style="--c:#8b5cf6" data-go="deutsch"><span class="em">📝</span><b>Deutsch</b><small>Wortarten, Zeiten, Rechtschreibung</small></button>
       <button class="tile" style="--c:#16a34a" data-go="sach"><span class="em">🌍</span><b>Sachunterricht</b><small>Österreich, Körper, Natur</small></button>
@@ -43,7 +44,7 @@ function home(){
     </div>
     <div class="row" style="justify-content:center;margin-top:24px"><button class="btn ghost" id="wechsel">👥 Kind wechseln</button><button class="btn ghost" id="erw">🔒 Für Erwachsene</button></div>`);
   AUF_HOME=true;
-  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({werkstatt:werkstattMenue,mathe:matheMenue,deutsch:()=>fachMenue('deutsch'),sach:()=>fachMenue('sach'),englisch:englischMenue,fehler:fehlerUeben,globus:()=>modul('globus'),ms:mittelschulFit,sprachen:()=>modul('sprachen'),freizeit:freizeit,buecher:()=>modul('buecher'),eule:()=>eule()})[b.dataset.go]());
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>({werkstatt:werkstattMenue,mathe:matheMenue,deutsch:()=>fachMenue('deutsch'),sach:()=>fachMenue('sach'),englisch:englischMenue,fehler:fehlerUeben,globus:()=>modul('globus'),schulbuecher:buecherMenue,ms:mittelschulFit,sprachen:()=>modul('sprachen'),freizeit:freizeit,buecher:()=>modul('buecher'),eule:()=>eule()})[b.dataset.go]());
   $('#wechsel').onclick=profilWahl; $('#erw').onclick=erwachsene;
 }
 $('#homeBtn').onclick=()=>home(); $('#kidBtn').onclick=profilWahl;
@@ -93,6 +94,7 @@ function erwachsene(){
       ${ks.map(k=>{const g=(key,d)=>LS.get(k.id+'_'+key,d);const done=g('done',{});const ws=WERKSTATT.map(m=>{const s=g('ws_'+m.id,{s:0});return `${m.em} ${m.name}: Stufe ${s.s+1}/${m.stufen.length}`;}).join('<br>');
         return `<div class="card"><h2>${k.emoji} ${esc(k.name)}</h2><p class="sub">⭐ ${g('sterne',0)} Sterne · ${Object.keys(done).length} Übungen gemacht · ${g('fehler',[]).length} offene Fehler</p>
         <div class="learn"><b>Rechen-Werkstatt:</b><br>${ws}</div>
+        <div class="hdr" style="margin-top:12px">📚 Schulbücher</div>${SCHULBUECHER.map(b=>`<label class="item" style="margin-top:6px;cursor:pointer"><input type="checkbox" data-bk="${k.id}" data-buch="${b.id}" ${(Array.isArray(k.buecher)?k.buecher:(/^lara\b/i.test(k.name)?['dur3','dr3']:[])).includes(b.id)?'checked':''} style="width:26px;height:26px"><span><b>${b.titel}</b><small>${b.art} · ${b.fach}</small></span></label>`).join('')}
         <label class="item" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-kl="${k.id}" ${k.klein?'checked':''} style="width:26px;height:26px"><span><b>Rechnen in kleinen Schritten</b><small>Kleinere Zahlen, Hilfe sofort sichtbar, kürzere Runden</small></span></label>
         <div class="row"><button class="btn ghost" data-del="${k.id}">🗑️ Profil löschen</button></div></div>`;}).join('')}
       <div class="card"><h2>💡 Hinweise</h2><p style="line-height:1.6">Die <b>Rechen-Werkstatt</b> passt sich an: 5 richtige Antworten hintereinander (ohne Hilfe) → nächste Stufe. 3 Fehler → zurück zur leichteren Stufe. Es gibt keinen Zeitdruck. Kurze, regelmäßige Einheiten (10–15 Minuten täglich) bringen mehr als lange.</p>
@@ -100,6 +102,7 @@ function erwachsene(){
       <div class="card"><h2>📖 Wort-Erklärer</h2><label class="item" style="cursor:pointer"><input type="checkbox" id="whAn" ${LS.get('worthilfe',true)?'checked':''} style="width:26px;height:26px"><span><b>Wörter antippen = Erklärung</b><small>Tippt ein Kind auf ein Wort, das es nicht versteht, erklärt die Lern-Eule es kurz und einfach – mit Vorlesen.</small></span></label></div>
       <div class="row"><button class="btn ghost" id="pinNeu">🔑 PIN ${pin?'ändern':'festlegen'}</button></div>`,home);
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const k=kinder().find(x=>x.id===b.dataset.del);if(!confirm(`Profil von ${k.name} mit allem Fortschritt löschen?`))return;LS.set('kinder',kinder().filter(x=>x.id!==k.id));Object.keys(localStorage).filter(x=>x.startsWith('vs4_'+k.id+'_')).forEach(x=>localStorage.removeItem(x));if(KIND===k.id){KIND=null;LS.set('aktiv',null);}offen();});
+    app.querySelectorAll('[data-bk]').forEach(c=>c.onchange=()=>{const ks=kinder();const k=ks.find(x=>x.id===c.dataset.bk);const alt=Array.isArray(k.buecher)?k.buecher:(/^lara\b/i.test(k.name)?['dur3','dr3']:[]);k.buecher=c.checked?[...new Set([...alt,c.dataset.buch])]:alt.filter(x=>x!==c.dataset.buch);LS.set('kinder',ks);});
     app.querySelectorAll('[data-kl]').forEach(c=>c.onchange=()=>{const ks=kinder();const k=ks.find(x=>x.id===c.dataset.kl);k.klein=c.checked;LS.set('kinder',ks);});
     $('#whAn').onchange=e=>LS.set('worthilfe',e.target.checked);
     $('#pinNeu').onclick=()=>{const p=prompt('Neue PIN (4 Ziffern):');if(p&&/^\d{4}$/.test(p)){LS.set('pin',p);alert('PIN gespeichert.');}};
