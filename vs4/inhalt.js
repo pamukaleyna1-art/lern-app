@@ -188,7 +188,7 @@ function englischFragen(t){
 /* Lern-Eule liefert neue Fragen nach */
 async function nachschub(t,fach){
   if(!KI||nachschub.laeuft) return; const extra=store.get('aiq_'+t.id,[]); if(extra.length>=60) return; nachschub.laeuft=true;
-  try{const r=await KI(`Erstelle 8 NEUE Übungsfragen für ein Kind der 4. Klasse Volksschule in Österreich, Fach ${fach}, Thema „${t.name}“. Kindgerecht, fehlerfreies Deutsch, österreichische Begriffe (Jänner, Paradeiser, Sessel). Jede Frage mit 3 Antworten, genau eine richtig, und kurzer Erklärung. Nicht wiederholen: ${[...(t.fr||[]),...extra].map(q=>q[0]).slice(-30).join(' | ')}
+  try{const r=await KI(`Erstelle 8 NEUE Übungsfragen für ein Kind der ${STUFE_TXT()} in Österreich, Fach ${fach}, Thema „${t.name}“. Kindgerecht, fehlerfreies Deutsch, österreichische Begriffe (Jänner, Paradeiser, Sessel). Jede Frage mit 3 Antworten, genau eine richtig, und kurzer Erklärung. Nicht wiederholen: ${[...(t.fr||[]),...extra].map(q=>q[0]).slice(-30).join(' | ')}
 Antworte NUR mit JSON: {"fragen":[{"frage":"…","antworten":["…","…","…"],"richtig":0,"erklaerung":"…"}]}`,{max_tokens:2500});
     const txt=r.text;const d=JSON.parse(txt.slice(txt.indexOf('{'),txt.lastIndexOf('}')+1));
     const neu=(d.fragen||[]).filter(f=>f&&f.frage&&Array.isArray(f.antworten)&&f.antworten.length>=2&&f.richtig>=0&&f.richtig<f.antworten.length).map(f=>[String(f.frage),f.antworten.map(String),+f.richtig,String(f.erklaerung||'')]);

@@ -13,13 +13,15 @@ function profilWahl(){
   $('#neuK').onclick=neuesKind;
 }
 function neuesKind(){
-  let em=EMOJIS[0];
+  let em=EMOJIS[0],st=4;
   seite(`<h1>Neues Kind</h1><p class="sub">Wie heißt du? (Der Vorname reicht.)</p><input class="txt" id="nm" maxlength="16" placeholder="Vorname">
     <p class="sub" style="margin-top:16px">Such dir ein Bild aus:</p><div class="emos">${EMOJIS.map((e,i)=>`<button data-e="${e}" class="${i?'':'sel'}">${e}</button>`).join('')}</div>
+    <p class="sub" style="margin-top:16px">In welche Klasse gehst du?</p><div class="emos" id="stw">${[3,4].map(n=>`<button data-st="${n}" class="${n===4?'sel':''}" style="width:auto;padding:0 18px;font-size:1.2rem;font-weight:900">${n}. Klasse</button>`).join('')}</div>
     <label class="item" style="margin-top:14px;cursor:pointer"><input type="checkbox" id="kl" style="width:26px;height:26px"><span><b>Rechnen in kleinen Schritten</b><small>Kleinere Zahlen, Hilfe-Bilder sofort sichtbar, kürzere Runden. Die Rechen-Werkstatt steht im Mittelpunkt.</small></span></label>
     <div class="row"><button class="btn" id="ok">Los geht's! 🚀</button></div>`,profilWahl);
   app.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{em=b.dataset.e;app.querySelectorAll('[data-e]').forEach(x=>x.classList.toggle('sel',x===b));});
-  $('#ok').onclick=()=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();return;}const ks=kinder();const id='k'+Date.now().toString(36);ks.push({id,name:n,emoji:em,klein:$('#kl').checked});LS.set('kinder',ks);KIND=id;LS.set('aktiv',id);zeigSterne();home();};
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{st=+b.dataset.st;app.querySelectorAll('[data-st]').forEach(x=>x.classList.toggle('sel',x===b));});
+  $('#ok').onclick=()=>{const n=$('#nm').value.trim();if(!n){$('#nm').focus();return;}const ks=kinder();const id='k'+Date.now().toString(36);ks.push({id,name:n,emoji:em,klein:$('#kl').checked,stufe:st});LS.set('kinder',ks);KIND=id;LS.set('aktiv',id);zeigSterne();home();};
   setTimeout(()=>{const n=$('#nm');if(n)n.focus();},100);
 }
 
@@ -27,12 +29,12 @@ function home(){
   if(!KIND||!kindInfo()) return profilWahl();
   farbe('var(--teal)');KONTEXT=null;$('#eulenBtn').style.display='';zeigSterne();
   const k=kindInfo();const f=store.get('fehler',[]).length;
-  seite(`<div class="stufen"><button class="on">4. Klasse</button><button data-go="ms">🚀 Fit für die Mittelschule</button><button data-go="sprachen" class="spr">🌍 Sprachlektionen</button></div>
+  seite(`<div class="stufen"><button class="on">${STUFE()}. Klasse</button>${STUFE()>=4?'<button data-go="ms">🚀 Fit für die Mittelschule</button>':''}<button data-go="sprachen" class="spr">🌍 Sprachlektionen</button></div>
     <h1>Hallo ${esc(k.name)}! ${k.emoji}</h1><p class="sub">Was möchtest du heute üben? Für jede richtige Antwort bekommst du einen ⭐.</p>
     <div class="grid">
       <button class="tile wide" style="--c:linear-gradient(135deg,#f97316,#fb923c)" data-go="werkstatt"><span class="em">🧮</span><span><b>Rechen-Werkstatt</b><br><small>Rechnen verstehen – Schritt für Schritt, mit Bildern und ohne Zeitdruck</small></span></button>
       ${meineBuecher().length?`<button class="tile wide" style="--c:linear-gradient(135deg,#eab308,#38bdf8)" data-go="schulbuecher"><span class="em">🎒</span><span><b>Meine Schulbücher</b><br><small>${meineBuecher().map(b=>b.titel).join(' · ')}</small></span></button>`:''}
-      <button class="tile" style="--c:#ef4444" data-go="mathe"><span class="em">📐</span><b>Mathematik</b><small>4. Klasse</small></button>
+      <button class="tile" style="--c:#ef4444" data-go="mathe"><span class="em">📐</span><b>Mathematik</b><small>${STUFE()}. Klasse</small></button>
       <button class="tile" style="--c:#8b5cf6" data-go="deutsch"><span class="em">📝</span><b>Deutsch</b><small>Wortarten, Zeiten, Rechtschreibung</small></button>
       <button class="tile" style="--c:#16a34a" data-go="sach"><span class="em">🌍</span><b>Sachunterricht</b><small>Österreich, Körper, Natur</small></button>
       <button class="tile" style="--c:#f59e0b" data-go="globus"><span class="em">🌍</span><b>Globus</b><small>Die Welt entdecken</small></button>
@@ -50,13 +52,13 @@ function home(){
 $('#homeBtn').onclick=()=>home(); $('#kidBtn').onclick=profilWahl;
 
 function matheMenue(){
-  farbe('var(--mathe)');KONTEXT='Mathematik 4. Klasse Volksschule';const d=store.get('done',{});
+  farbe('var(--mathe)');KONTEXT='Mathematik '+STUFE_TXT();const d=store.get('done',{});
   seite(`<h1>📐 Mathematik</h1><p class="sub">Die Aufgaben sind jedes Mal neu. Tipp: Wenn etwas schwer ist, geh in die <b>Rechen-Werkstatt</b> 🧮.</p>${KLEIN()?'<div class="learn" style="margin-bottom:12px">🌱 Hier kommen <b>kleinere Zahlen</b> und die Hilfe ist gleich zu sehen. Nimm dir Zeit!</div>':''}<div class="list"><div class="hdr">🎬 Erklär-Filme</div><div class="row" style="margin-top:4px">${['uhr','splus','mal','teilen','stellen','plusminus'].map(f=>`<button class="btn ghost" data-film="${f}">🎬 ${FILME[f].titel}</button>`).join('')}</div>${MATHE.map(m=>m.h?`<div class="hdr">${m.h}</div>`:`<button class="item" data-id="${m.id}"><span class="em">${m.em}</span><span><b>${m.name}</b><small>${d[m.id]?'Bestes Ergebnis: '+d[m.id].best+' %':'10 Aufgaben'}</small></span></button>`).join('')}</div>`,home);
   app.querySelectorAll('[data-film]').forEach(b=>b.onclick=()=>erklaerFilm(b.dataset.film,matheMenue));
   app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const m=MATHE.find(x=>x.id===b.dataset.id);if(m.mc){const gen=()=>Array.from({length:KLEIN()?6:10},()=>m.gen.call(m));return mcRunde({id:m.id,titel:m.name,fragen:gen(),nachher:gen,back:matheMenue});}zahlRunde({id:m.id,titel:m.name,gen:()=>m.gen.call(m),anzahl:10,back:matheMenue});});
 }
 function fachMenue(fach){
-  const Q=fach==='deutsch'?DEUTSCH:SACH;const T=[...Q.filter(t=>t.modul||t.lokal),...Q.filter(t=>!t.modul&&!t.lokal)];farbe(fach==='deutsch'?'var(--deutsch)':'var(--sach)');KONTEXT=fach==='deutsch'?'Deutsch 4. Klasse Volksschule':'Sachunterricht 4. Klasse Volksschule';const d=store.get('done',{});
+  const Q=fach==='deutsch'?DEUTSCH:SACH;const T=[...Q.filter(t=>t.modul||t.lokal),...Q.filter(t=>!t.modul&&!t.lokal)];farbe(fach==='deutsch'?'var(--deutsch)':'var(--sach)');KONTEXT=(fach==='deutsch'?'Deutsch ':'Sachunterricht ')+STUFE_TXT();const d=store.get('done',{});
   seite(`<h1>${fach==='deutsch'?'📝 Deutsch':'🌍 Sachunterricht'}</h1><p class="sub">Jedes Mal kommen andere Fragen dran${KI?' – und die Lern-Eule denkt sich laufend neue aus':''}.</p>
     <div class="list">${T.map((t,i)=>((t.modul||t.lokal)&&i===0?'<div class="hdr">✨ Entdecken</div>':'')+(!(t.modul||t.lokal)&&i>0&&(T[i-1].modul||T[i-1].lokal)?'<div class="hdr">✏️ Übungen</div>':'')+`<button class="item" data-id="${t.id}"><span class="em">${t.em}</span><span><b>${t.name}</b><small>${t.modul||t.lokal?t.small:d[t.id]?'Bestes Ergebnis: '+d[t.id].best+' %':'8 Fragen'}</small></span>${t.modul||t.lokal?'<span class="lvl">›</span>':''}</button>`).join('')}</div>`,home);
   app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const t=T.find(x=>x.id===b.dataset.id);const back=()=>fachMenue(fach);
@@ -67,7 +69,7 @@ function fachMenue(fach){
     mcRunde({id:t.id,titel:t.name,fragen:themaFragen(t),nachher:()=>themaFragen(t),back});nachschub(t,fach==='deutsch'?'Deutsch':'Sachunterricht');});
 }
 function englischMenue(){
-  farbe('var(--englisch)');KONTEXT='Englisch 4. Klasse Volksschule (Wörter)';const d=store.get('done',{});
+  farbe('var(--englisch)');KONTEXT='Englisch '+STUFE_TXT()+' (Wörter)';const d=store.get('done',{});
   seite(`<h1><img src="../flags/gb.svg" alt="" class="flg" style="height:.9em"> Englisch</h1><p class="sub">Tippe auf 🔊, dann hörst du das Wort auf Englisch.</p><button class="item filmbtn" id="ehoer" style="width:100%;margin-bottom:12px"><span class="em">🎧</span><span><b>Englisch hören</b><small style="color:#fff">Wörter anhören, verstehen und richtig schreiben</small></span></button>
     <div class="list">${ENGLISCH.map(t=>`<button class="item" data-id="${t.id}"><span class="em">${t.em}</span><span><b>${t.name}</b><small>${t.w.slice(0,4).map(x=>x[0]).join(', ')} …${d[t.id]?' · Bestes: '+d[t.id].best+' %':''}</small></span><span class="lvl">📖</span></button>`).join('')}</div>`,home);
   $('#ehoer').onclick=()=>modul('englischhoeren');
@@ -94,6 +96,7 @@ function erwachsene(){
       ${ks.map(k=>{const g=(key,d)=>LS.get(k.id+'_'+key,d);const done=g('done',{});const ws=WERKSTATT.map(m=>{const s=g('ws_'+m.id,{s:0});return `${m.em} ${m.name}: Stufe ${s.s+1}/${m.stufen.length}`;}).join('<br>');
         return `<div class="card"><h2>${k.emoji} ${esc(k.name)}</h2><p class="sub">⭐ ${g('sterne',0)} Sterne · ${Object.keys(done).length} Übungen gemacht · ${g('fehler',[]).length} offene Fehler</p>
         <div class="learn"><b>Rechen-Werkstatt:</b><br>${ws}</div>
+        <div class="row" style="margin-top:10px"><b>Klasse:</b>${[3,4].map(n=>`<button class="btn ${((k.stufe||(/^lara\b/i.test(k.name)?3:4))==n)?'':'ghost'}" data-stk="${k.id}" data-stv="${n}" style="padding:8px 14px">${n}. Klasse</button>`).join('')}</div>
         <div class="hdr" style="margin-top:12px">📚 Schulbücher</div>${SCHULBUECHER.map(b=>`<label class="item" style="margin-top:6px;cursor:pointer"><input type="checkbox" data-bk="${k.id}" data-buch="${b.id}" ${(Array.isArray(k.buecher)?k.buecher:(/^lara\b/i.test(k.name)?['dur3','dr3']:[])).includes(b.id)?'checked':''} style="width:26px;height:26px"><span><b>${b.titel}</b><small>${b.art} · ${b.fach}</small></span></label>`).join('')}
         <label class="item" style="margin-top:10px;cursor:pointer"><input type="checkbox" data-kl="${k.id}" ${k.klein?'checked':''} style="width:26px;height:26px"><span><b>Rechnen in kleinen Schritten</b><small>Kleinere Zahlen, Hilfe sofort sichtbar, kürzere Runden</small></span></label>
         <div class="row"><button class="btn ghost" data-del="${k.id}">🗑️ Profil löschen</button></div></div>`;}).join('')}
@@ -102,6 +105,7 @@ function erwachsene(){
       <div class="card"><h2>📖 Wort-Erklärer</h2><label class="item" style="cursor:pointer"><input type="checkbox" id="whAn" ${LS.get('worthilfe',true)?'checked':''} style="width:26px;height:26px"><span><b>Wörter antippen = Erklärung</b><small>Tippt ein Kind auf ein Wort, das es nicht versteht, erklärt die Lern-Eule es kurz und einfach – mit Vorlesen.</small></span></label></div>
       <div class="row"><button class="btn ghost" id="pinNeu">🔑 PIN ${pin?'ändern':'festlegen'}</button></div>`,home);
     app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const k=kinder().find(x=>x.id===b.dataset.del);if(!confirm(`Profil von ${k.name} mit allem Fortschritt löschen?`))return;LS.set('kinder',kinder().filter(x=>x.id!==k.id));Object.keys(localStorage).filter(x=>x.startsWith('vs4_'+k.id+'_')).forEach(x=>localStorage.removeItem(x));if(KIND===k.id){KIND=null;LS.set('aktiv',null);}offen();});
+    app.querySelectorAll('[data-stk]').forEach(c=>c.onclick=()=>{const ks=kinder();ks.find(x=>x.id===c.dataset.stk).stufe=+c.dataset.stv;LS.set('kinder',ks);offen();});
     app.querySelectorAll('[data-bk]').forEach(c=>c.onchange=()=>{const ks=kinder();const k=ks.find(x=>x.id===c.dataset.bk);const alt=Array.isArray(k.buecher)?k.buecher:(/^lara\b/i.test(k.name)?['dur3','dr3']:[]);k.buecher=c.checked?[...new Set([...alt,c.dataset.buch])]:alt.filter(x=>x!==c.dataset.buch);LS.set('kinder',ks);});
     app.querySelectorAll('[data-kl]').forEach(c=>c.onchange=()=>{const ks=kinder();const k=ks.find(x=>x.id===c.dataset.kl);k.klein=c.checked;LS.set('kinder',ks);});
     $('#whAn').onchange=e=>LS.set('worthilfe',e.target.checked);

@@ -1,5 +1,5 @@
 /* Wort-Erklärer & ruhige Fenster */
-window.WORTHILFE={an:()=>LS.get('worthilfe',true),klasse:()=>'4. Klasse Volksschule',ki:p=>KI?KI(p,{max_tokens:300}).then(r=>r.text):Promise.reject(new Error('keine KI')),eule:q=>{if(KI)eule(q);}};
+window.WORTHILFE={an:()=>LS.get('worthilfe',true),klasse:()=>STUFE_TXT(),ki:p=>KI?KI(p,{max_tokens:300}).then(r=>r.text):Promise.reject(new Error('keine KI')),eule:q=>{if(KI)eule(q);}};
 (function(){const chk=()=>document.documentElement.classList.toggle('ov-offen',!!document.querySelector('.overlay'));new MutationObserver(chk).observe(document.body,{childList:true});})();
 /* ===== 📖 Wort-Erklärer: Wort antippen → einfache Erklärung ===== */
 (function(){

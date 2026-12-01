@@ -14,7 +14,10 @@ const store={get:(k,d)=>LS.get((KIND||'x')+'_'+k,d),set:(k,v)=>LS.set((KIND||'x'
 function kinder(){return LS.get('kinder',[]);}
 function kindInfo(){return kinder().find(k=>k.id===KIND)||null;}
 const KLEIN=()=>!!(kindInfo()&&kindInfo().klein);
-const modul=m=>{stopp();location.href='../index.html?modul='+m+'&kind='+encodeURIComponent(KIND||'');};
+const STUFE=()=>{const k=kindInfo();if(!k)return 4;if(k.stufe)return +k.stufe;return /^lara\b/i.test(k.name||'')?3:4;};
+const STUFE_TXT=()=>STUFE()+'. Klasse Volksschule';
+const LEICHT=()=>KLEIN()||STUFE()<=3;
+const modul=m=>{stopp();location.href='../index.html?modul='+m+'&kind='+encodeURIComponent(KIND||'')+'&stufe='+STUFE();};
 
 /* Sterne */
 function sterne(){return store.get('sterne',0);}
@@ -131,7 +134,7 @@ let KI=null;
 (async()=>{try{if(window.claude){KI=await window.claude.use('sample');}}catch(e){KI=null;} if(KI){ $('#eulenBtn').hidden=false; if(AUF_HOME&&typeof home==='function') home(); }})();
 async function kiFrage(nachrichten){
   const k=kindInfo();
-  const rahmen=`(Hinweis für dich, Lern-Eule: Du hilfst ${k?esc(k.name):'einem Kind'} aus der 4. Klasse Volksschule in Österreich. Sprich sehr einfach, freundlich und geduldig, kurze Sätze. Bei Rechnen: ganz kleine Schritte, mit Bildern aus dem Alltag (Äpfel, Geld, Finger), nie drängen, Mut machen. Verrate Lösungen von Übungen nicht sofort, sondern hilf mit Tipps. Österreichische Wörter (Jänner, Paradeiser) sind richtig.${KONTEXT?' Das Kind übt gerade: '+KONTEXT:''})`;
+  const rahmen=`(Hinweis für dich, Lern-Eule: Du hilfst ${k?esc(k.name):'einem Kind'} aus der ${STUFE_TXT()} in Österreich. Sprich sehr einfach, freundlich und geduldig, kurze Sätze. Bei Rechnen: ganz kleine Schritte, mit Bildern aus dem Alltag (Äpfel, Geld, Finger), nie drängen, Mut machen. Verrate Lösungen von Übungen nicht sofort, sondern hilf mit Tipps. Österreichische Wörter (Jänner, Paradeiser) sind richtig.${KONTEXT?' Das Kind übt gerade: '+KONTEXT:''})`;
   const msgs=nachrichten.map((m,i)=>({role:m.role,content:i===0?rahmen+'\n\n'+m.content:m.content}));
   const r=await KI(msgs,{max_tokens:900}); return r.text;
 }

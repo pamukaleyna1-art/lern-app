@@ -331,7 +331,7 @@
 <script>
 /* ---------- Speicher (nur in diesem Browser) ---------- */
 /* Modul-Modus: Einzelne Bereiche (Globus, Bilder-Lexikon, Bücher, Wortschatz, Artikel) für die App der 4. Klasse */
-const MODUL=(()=>{try{const p=new URLSearchParams(location.search);const m=p.get('modul');if(!m)return null;return {m,kind:(p.get('kind')||'').replace(/[^\w-]/g,'').slice(0,24),zurueck:'vs4/'};}catch(e){return null;}})();
+const MODUL=(()=>{try{const p=new URLSearchParams(location.search);const m=p.get('modul');if(!m)return null;return {m,kind:(p.get('kind')||'').replace(/[^\w-]/g,'').slice(0,24),zurueck:'vs4/',stufe:(+p.get('stufe')===3?3:4)};}catch(e){return null;}})();
 const LSP='lernapp_'+(MODUL?'vs4'+MODUL.kind+'_':'');
 const store = {
   get(k, d){ try{ const v = localStorage.getItem(LSP+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
@@ -395,7 +395,7 @@ document.getElementById('starCount').textContent = stars;
 
 /* ---------- KLASSE ---------- */
 let KLASSE=store.get('klasse',1);
-const KL=()=>MODUL?'4. Klasse Volksschule in Österreich (4. Schulstufe':`${KLASSE}. Klasse Mittelschule in Österreich (${KLASSE+4}. Schulstufe`;
+const KL=()=>MODUL?`${MODUL.stufe}. Klasse Volksschule in Österreich (${MODUL.stufe}. Schulstufe`:`${KLASSE}. Klasse Mittelschule in Österreich (${KLASSE+4}. Schulstufe`;
 
 /* ---------- LERN-PROTOKOLL (für Erwachsenen-Bereich & Abzeichen) ---------- */
 const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
@@ -5848,7 +5848,7 @@ let ai=null, currentCtx=null, chatMsgs=[], chatBusy=false, chatAbort=null;
 const fab=document.getElementById('fab');
 fab.onclick=()=>openChat(currentCtx);
 
-const EULE_REGELN=`Du bist die „Lern-Eule“, eine freundliche Lernhilfe in einer Schul-App für ${MODUL?'ein Kind (9–10 Jahre) in der 4. Klasse Volksschule in Österreich (4. Schulstufe, Bundesland Salzburg). Erkläre besonders einfach, mit kurzen Sätzen.':'ein 11-jähriges Mädchen in der 1. Klasse Mittelschule in Österreich (5. Schulstufe, Bundesland Salzburg).'}
+const EULE_REGELN=`Du bist die „Lern-Eule“, eine freundliche Lernhilfe in einer Schul-App für ${MODUL?`ein Kind (${MODUL.stufe===3?'8–9':'9–10'} Jahre) in der ${MODUL.stufe}. Klasse Volksschule in Österreich (${MODUL.stufe}. Schulstufe, Bundesland Salzburg). Erkläre besonders einfach, mit kurzen Sätzen.`:'ein 11-jähriges Mädchen in der 1. Klasse Mittelschule in Österreich (5. Schulstufe, Bundesland Salzburg).'}
 Regeln:
 - Antworte immer auf Deutsch (österreichische Begriffe wie „Jause“, „Hausübung“, „Federpennal“ sind gut), außer sie fragt etwas zu Englisch.
 - Schreib kurz, einfach und kindgerecht wie in einem Kinderbuch – nicht wie Wikipedia oder ein Lexikon: höchstens 6–8 kurze Sätze, keine Fremdwörter, gern ein passendes Emoji. Keine Tabellen, kein Markdown mit # oder **.
